@@ -94,7 +94,7 @@ export class GraphView implements vscode.WebviewViewProvider {
     const theme = vscode.workspace.getConfiguration('gitvisual').get<string>('theme', 'auto');
     try {
       const [commits, current] = await Promise.all([
-        repo.getCommits({ maxCount, all: true }),
+        repo.getCommits({ maxCount, all: true, withStats: true }),
         repo.getCurrentBranch(),
       ]);
       this.view.webview.postMessage({
@@ -144,6 +144,13 @@ export class GraphView implements vscode.WebviewViewProvider {
       case 'checkout': {
         if (typeof msg.ref === 'string') {
           void vscode.commands.executeCommand('gitvisual.checkoutRef', msg.ref);
+        }
+        break;
+      }
+      case 'copy': {
+        if (typeof msg.text === 'string') {
+          void vscode.env.clipboard.writeText(msg.text);
+          void vscode.window.setStatusBarMessage('GitVisual: copied to clipboard', 1500);
         }
         break;
       }

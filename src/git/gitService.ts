@@ -10,11 +10,14 @@ import {
 } from './types';
 import {
   COMMIT_FORMAT,
+  COMMIT_FORMAT_STATS,
   FIELD_SEP,
   parseBlamePorcelain,
   parseBranches,
   parseCommits,
+  parseCommitsWithStats,
   parseNameStatus,
+  parseNumstat,
   parseStatus,
 } from './gitParser';
 
@@ -160,13 +163,18 @@ export class GitService {
     all?: boolean;
     file?: string;
     revisionRange?: string;
+    /** Include per-commit line counts via `--numstat` (used by the graph). */
+    withStats?: boolean;
   }): Promise<Commit[]> {
     const args = [
       'log',
-      `--pretty=format:${COMMIT_FORMAT}`,
+      `--pretty=format:${options.withStats ? COMMIT_FORMAT_STATS : COMMIT_FORMAT}`,
       '--date-order',
       `--max-count=${options.maxCount}`,
     ];
+    if (options.withStats) {
+      args.push('--numstat');
+    }
     if (options.all) {
       args.push('--all');
     }
@@ -177,7 +185,7 @@ export class GitService {
       args.push('--follow', '--', this.toRelative(options.file));
     }
     const raw = await this.run(args);
-    return parseCommits(raw);
+    return options.withStats ? parseCommitsWithStats(raw) : parseCommits(raw);
   }
 
   /** Full details for one commit, including changed files. */
@@ -190,22 +198,26 @@ export class GitService {
     ]);
     const [h, parents, an, ae, at, ciso, subject, body, refs] = header.split(FIELD_SEP);
 
-    const nameStatusRaw = await this.run([
-      'show',
-      '--name-status',
-      '--pretty=format:',
-      hash,
+    const [nameStatusRaw, numstatRaw] = await Promise.all([
+      this.run(['show', '--name-status', '--pretty=format:', hash]),
+      this.run(['show', '--numstat', '--pretty=format:', hash]),
     ]);
 
     const base = parseCommits(
       `${h}${FIELD_SEP}${parents}${FIELD_SEP}${an}${FIELD_SEP}${ae}${FIELD_SEP}${at}${FIELD_SEP}${subject}${FIELD_SEP}${refs ?? ''}`,
     )[0];
 
+    const stats = parseNumstat(numstatRaw);
+    const files = parseNameStatus(nameStatusRaw).map((f) => {
+      const s = stats.get(f.path);
+      return s ? { ...f, additions: s.additions, deletions: s.deletions } : f;
+    });
+
     return {
       ...base,
       authorDateIso: ciso ?? '',
       body: (body ?? '').trim(),
-      files: parseNameStatus(nameStatusRaw),
+      files,
     };
   }
 

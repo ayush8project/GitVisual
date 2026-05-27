@@ -23,6 +23,10 @@ export interface Commit {
   readonly subject: string;
   /** Refs (branches/tags/HEAD) that point at this commit. */
   readonly refs: readonly CommitRef[];
+  /** Total lines added across the commit (only populated for the graph view). */
+  readonly additions?: number;
+  /** Total lines deleted across the commit (only populated for the graph view). */
+  readonly deletions?: number;
 }
 
 export interface ChangedFile {
@@ -31,6 +35,10 @@ export interface ChangedFile {
   readonly path: string;
   /** Original path for renames/copies, otherwise undefined. */
   readonly oldPath?: string;
+  /** Lines added (from `git show --numstat`); undefined for binary files. */
+  readonly additions?: number;
+  /** Lines deleted (from `git show --numstat`); undefined for binary files. */
+  readonly deletions?: number;
 }
 
 export interface CommitDetails extends Commit {

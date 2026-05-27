@@ -54,6 +54,62 @@ export function parseCommits(raw: string): Commit[] {
 }
 
 /**
+ * Pretty format for `git log --numstat`. Each commit is prefixed with a record
+ * separator so the trailing numstat lines (which have no marker of their own)
+ * can be associated with the commit that precedes them. Field order matches
+ * {@link COMMIT_FORMAT} minus the trailing record separator.
+ */
+export const COMMIT_FORMAT_STATS =
+  `${RECORD_SEP}%H${FIELD_SEP}%P${FIELD_SEP}%an${FIELD_SEP}%ae${FIELD_SEP}%at${FIELD_SEP}%s${FIELD_SEP}%D`;
+
+/**
+ * Parses `git log --numstat` output produced with {@link COMMIT_FORMAT_STATS}.
+ * Each record is `<header line>\n<numstat lines>`; the per-file counts are
+ * summed into `additions`/`deletions`. Merge commits show no numstat and so
+ * report zero.
+ */
+export function parseCommitsWithStats(raw: string): Commit[] {
+  const commits: Commit[] = [];
+  for (const chunk of raw.split(RECORD_SEP)) {
+    if (!chunk.trim()) {
+      continue;
+    }
+    const nl = chunk.indexOf('\n');
+    const headerLine = (nl === -1 ? chunk : chunk.slice(0, nl)).replace(/\r$/, '');
+    const [hash, parents, authorName, authorEmail, authorTime, subject, refs] =
+      headerLine.split(FIELD_SEP);
+    if (!hash) {
+      continue;
+    }
+    let additions = 0;
+    let deletions = 0;
+    if (nl !== -1) {
+      for (const rawLine of chunk.slice(nl + 1).split('\n')) {
+        const parts = rawLine.replace(/\r$/, '').split('\t');
+        if (parts.length < 3 || !parts[2].trim()) {
+          continue;
+        }
+        additions += parts[0] === '-' ? 0 : Number.parseInt(parts[0], 10) || 0;
+        deletions += parts[1] === '-' ? 0 : Number.parseInt(parts[1], 10) || 0;
+      }
+    }
+    commits.push({
+      hash,
+      shortHash: hash.slice(0, 7),
+      parents: parents ? parents.split(' ').filter(Boolean) : [],
+      authorName: authorName ?? '',
+      authorEmail: authorEmail ?? '',
+      authorDate: Number(authorTime) * 1000,
+      subject: subject ?? '',
+      refs: parseRefDecoration(refs ?? ''),
+      additions,
+      deletions,
+    });
+  }
+  return commits;
+}
+
+/**
  * Parses the `%D` ref decoration, e.g.
  * `HEAD -> main, origin/main, tag: v1.0`.
  */
@@ -110,6 +166,43 @@ export function parseNameStatus(raw: string): ChangedFile[] {
     }
   }
   return files;
+}
+
+/**
+ * Resolves the post-change path from a `git --numstat` path field, which for
+ * renames is either `old => new` or `dir/{old => new}/file`.
+ */
+function resolveNumstatPath(p: string): string {
+  const brace = p.match(/^(.*)\{(.*) => (.*)\}(.*)$/);
+  if (brace) {
+    return (brace[1] + brace[3] + brace[4]).replace(/\/{2,}/g, '/');
+  }
+  if (p.includes(' => ')) {
+    return p.split(' => ')[1];
+  }
+  return p;
+}
+
+/**
+ * Parses `git show --numstat` output into a per-path map of line counts.
+ * Binary files report `-` for both columns and are recorded as 0/0.
+ */
+export function parseNumstat(raw: string): Map<string, { additions: number; deletions: number }> {
+  const map = new Map<string, { additions: number; deletions: number }>();
+  for (const rawLine of raw.split('\n')) {
+    const line = rawLine.replace(/\r$/, '');
+    if (!line.trim()) {
+      continue;
+    }
+    const parts = line.split('\t');
+    if (parts.length < 3) {
+      continue;
+    }
+    const additions = parts[0] === '-' ? 0 : Number.parseInt(parts[0], 10) || 0;
+    const deletions = parts[1] === '-' ? 0 : Number.parseInt(parts[1], 10) || 0;
+    map.set(resolveNumstatPath(parts.slice(2).join('\t')), { additions, deletions });
+  }
+  return map;
 }
 
 /**

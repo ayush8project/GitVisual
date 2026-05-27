@@ -1,0 +1,179 @@
+Build a production-ready Visual Studio Code extension similar to GitLens.
+
+Goal:
+Create a Git productivity extension that provides branch visualization, commit history exploration, file/line blame, branch comparison, and common Git actions. The extension should be fully local-first and should not require any backend server.
+
+Tech Stack:
+- TypeScript
+- VS Code Extension API
+- Built-in VS Code Git Extension API (preferred)
+- Webview API for visual UI
+- simple-git only if needed
+- HTML/CSS/Vanilla JS or React for webviews
+
+Extension Name:
+GitVisual
+
+Core Features:
+
+1. Git Commit Graph View
+- Show interactive commit graph similar to GitLens/Git Graph
+- Display:
+  - branches
+  - commits
+  - merges
+  - tags
+  - HEAD pointer
+- Use:
+  git log --graph --decorate --oneline --all
+- Render graph inside a Webview panel
+- Clicking a commit opens commit details
+
+2. Commit Details Panel
+Display:
+- commit hash
+- author
+- date
+- commit message
+- changed files
+- diff preview
+
+Use:
+git show <commit>
+
+3. Compare Any Two References
+Allow user to compare:
+- branch vs branch
+- branch vs commit
+- commit vs commit
+- tag vs branch
+
+Commands:
+git diff ref1 ref2
+
+Use VS Code built-in diff editor:
+vscode.commands.executeCommand('vscode.diff')
+
+4. Inline Git Blame
+Show annotation above current line:
+Example:
+John Doe • 2 days ago • Fixed login bug
+
+Must update when cursor moves.
+Use:
+git blame
+
+5. File History
+For current file show:
+- list of commits
+- authors
+- dates
+- messages
+
+Use:
+git log -- <filepath>
+
+6. Branch Explorer Sidebar
+Tree view showing:
+- local branches
+- remote branches
+- current branch
+- ahead/behind indicators
+
+Actions:
+- checkout
+- create branch
+- delete branch
+- merge branch
+- rebase onto branch
+
+7. Quick Git Actions
+Command palette commands:
+- Pull
+- Push
+- Fetch
+- Sync
+- Commit
+- Stash
+- Pop stash
+- Cherry-pick commit
+
+8. Repository Status Dashboard
+Show:
+- modified files
+- staged files
+- untracked files
+- conflicts
+
+9. Search Commit History
+Search by:
+- commit message
+- author
+- hash
+- changed file
+
+10. Extension Settings
+Allow configuration for:
+- blame visibility
+- graph refresh interval
+- theme
+- date format
+- auto-refresh
+
+Project Structure:
+src/
+  extension.ts
+  git/
+    gitService.ts
+    gitParser.ts
+  views/
+    graphView.ts
+    branchTreeProvider.ts
+    blameProvider.ts
+    fileHistoryProvider.ts
+  commands/
+    compareCommand.ts
+    checkoutCommand.ts
+    commitCommand.ts
+  webview/
+    graph.html
+    graph.js
+    graph.css
+  utils/
+    helpers.ts
+
+Implementation Requirements:
+- Use clean modular architecture
+- Strong TypeScript typing
+- Handle multiple repositories/workspaces
+- Handle missing Git gracefully
+- Fast performance on large repositories
+- Auto-refresh on repo changes
+- Use event listeners
+- Follow VS Code extension best practices
+- Include package.json contributions:
+  - commands
+  - views
+  - menus
+  - configuration
+- Include README.md
+- Include build instructions
+- Include publish instructions for VS Code Marketplace
+
+Important:
+Do not use any paid APIs.
+Do not require any backend server.
+Everything must run locally.
+Generate complete working code.
+
+
+
+
+
+
+
+
+ npm install
+  npm run compile
+  # then press F5 in VS Code (Run Extension), or:
+  code --install-extension gitvisual-0.1.0.vsix

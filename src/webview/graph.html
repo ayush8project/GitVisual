@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  Reference template for the commit-graph webview.
+
+  At runtime the extension host (src/views/graphView.ts) generates the final
+  HTML so it can inject a per-load Content-Security-Policy nonce and rewrite the
+  asset URIs with `webview.asWebviewUri(...)`. This file documents the DOM that
+  graph.js and graph.css expect, and is handy for designing the UI in isolation.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="graph.css" rel="stylesheet" />
+    <title>Commit Graph</title>
+  </head>
+  <body>
+    <div id="toolbar">
+      <span id="repo-name"></span>
+      <input id="search" type="text" placeholder="Filter commits (message, author, hash)…" />
+      <span id="count"></span>
+    </div>
+    <div id="container">
+      <div id="graph-pane">
+        <svg id="graph-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="rows"></div>
+      </div>
+      <div id="details-pane">
+        <div id="details-empty">Select a commit to see its details.</div>
+        <div id="details" hidden></div>
+      </div>
+    </div>
+    <script src="graph.js"></script>
+  </body>
+</html>

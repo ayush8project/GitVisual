@@ -1,0 +1,13 @@
+.vscode/**
+.vscode-test/**
+.claude/**
+**/*.vsix
+src/**
+scripts/**
+node_modules/**
+**/tsconfig.json
+**/.gitignore
+**/*.map
+**/*.ts
+PLAN.TXT
+!out/webview/**

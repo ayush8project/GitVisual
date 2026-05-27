@@ -1,0 +1,381 @@
+{
+  "name": "gitvisual",
+  "displayName": "GitVisual",
+  "description": "Local-first Git productivity: interactive commit graph, inline blame, file history, branch explorer, compare references, and quick Git actions.",
+  "version": "0.1.0",
+  "publisher": "gitvisual",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "gitlens",
+    "graph",
+    "blame",
+    "history",
+    "branches"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-name/gitvisual"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitvisual.showGraph",
+        "title": "Show Commit Graph",
+        "category": "GitVisual",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "gitvisual.refreshGraph",
+        "title": "Refresh Commit Graph",
+        "category": "GitVisual",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitvisual.compareReferences",
+        "title": "Compare References…",
+        "category": "GitVisual",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "gitvisual.toggleBlame",
+        "title": "Toggle Inline Blame",
+        "category": "GitVisual",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "gitvisual.showFileHistory",
+        "title": "Show File History",
+        "category": "GitVisual",
+        "icon": "$(history)"
+      },
+      {
+        "command": "gitvisual.refreshBranches",
+        "title": "Refresh Branches",
+        "category": "GitVisual",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitvisual.refreshStatus",
+        "title": "Refresh Status",
+        "category": "GitVisual",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitvisual.checkout",
+        "title": "Checkout…",
+        "category": "GitVisual",
+        "icon": "$(check)"
+      },
+      {
+        "command": "gitvisual.createBranch",
+        "title": "Create Branch…",
+        "category": "GitVisual",
+        "icon": "$(add)"
+      },
+      {
+        "command": "gitvisual.deleteBranch",
+        "title": "Delete Branch",
+        "category": "GitVisual",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "gitvisual.mergeBranch",
+        "title": "Merge Branch into Current",
+        "category": "GitVisual",
+        "icon": "$(git-merge)"
+      },
+      {
+        "command": "gitvisual.rebaseBranch",
+        "title": "Rebase Current onto Branch",
+        "category": "GitVisual"
+      },
+      {
+        "command": "gitvisual.pull",
+        "title": "Pull",
+        "category": "GitVisual",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "gitvisual.push",
+        "title": "Push",
+        "category": "GitVisual",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "gitvisual.fetch",
+        "title": "Fetch",
+        "category": "GitVisual",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "gitvisual.sync",
+        "title": "Sync (Pull + Push)",
+        "category": "GitVisual",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "gitvisual.commit",
+        "title": "Commit…",
+        "category": "GitVisual",
+        "icon": "$(check)"
+      },
+      {
+        "command": "gitvisual.stash",
+        "title": "Stash Changes",
+        "category": "GitVisual"
+      },
+      {
+        "command": "gitvisual.stashPop",
+        "title": "Pop Stash",
+        "category": "GitVisual"
+      },
+      {
+        "command": "gitvisual.cherryPick",
+        "title": "Cherry-pick Commit…",
+        "category": "GitVisual"
+      },
+      {
+        "command": "gitvisual.searchCommits",
+        "title": "Search Commit History…",
+        "category": "GitVisual",
+        "icon": "$(search)"
+      },
+      {
+        "command": "gitvisual.selectRepository",
+        "title": "Select Active Repository…",
+        "category": "GitVisual",
+        "icon": "$(repo)"
+      },
+      {
+        "command": "gitvisual.stageFile",
+        "title": "Stage File",
+        "category": "GitVisual",
+        "icon": "$(add)"
+      },
+      {
+        "command": "gitvisual.unstageFile",
+        "title": "Unstage File",
+        "category": "GitVisual",
+        "icon": "$(remove)"
+      },
+      {
+        "command": "gitvisual.openChanges",
+        "title": "Open Changes",
+        "category": "GitVisual",
+        "icon": "$(git-compare)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitvisual",
+          "title": "GitVisual",
+          "icon": "media/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitvisual": [
+        {
+          "id": "gitvisualBranches",
+          "name": "Branches",
+          "icon": "$(git-branch)"
+        },
+        {
+          "id": "gitvisualStatus",
+          "name": "Status",
+          "icon": "$(source-control)"
+        },
+        {
+          "id": "gitvisualFileHistory",
+          "name": "File History",
+          "icon": "$(history)"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "gitvisualBranches",
+        "contents": "No Git repository was found in the open workspace.\n[Open Folder](command:vscode.openFolder)\nGitVisual works fully locally and needs Git installed on your PATH."
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "gitvisual.stageFile",
+          "when": "false"
+        },
+        {
+          "command": "gitvisual.unstageFile",
+          "when": "false"
+        },
+        {
+          "command": "gitvisual.openChanges",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "gitvisual.showGraph",
+          "when": "view == gitvisualBranches",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitvisual.refreshBranches",
+          "when": "view == gitvisualBranches",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gitvisual.createBranch",
+          "when": "view == gitvisualBranches",
+          "group": "navigation@3"
+        },
+        {
+          "command": "gitvisual.selectRepository",
+          "when": "view == gitvisualBranches",
+          "group": "overflow@1"
+        },
+        {
+          "command": "gitvisual.refreshStatus",
+          "when": "view == gitvisualStatus",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitvisual.commit",
+          "when": "view == gitvisualStatus",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gitvisual.checkout",
+          "when": "view == gitvisualBranches && viewItem =~ /^branch/",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "gitvisual.mergeBranch",
+          "when": "view == gitvisualBranches && viewItem =~ /^branch/",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "gitvisual.rebaseBranch",
+          "when": "view == gitvisualBranches && viewItem =~ /^branch/",
+          "group": "1_actions@3"
+        },
+        {
+          "command": "gitvisual.deleteBranch",
+          "when": "view == gitvisualBranches && viewItem == branch-local",
+          "group": "2_danger@1"
+        },
+        {
+          "command": "gitvisual.stageFile",
+          "when": "view == gitvisualStatus && viewItem == change-unstaged",
+          "group": "inline@1"
+        },
+        {
+          "command": "gitvisual.unstageFile",
+          "when": "view == gitvisualStatus && viewItem == change-staged",
+          "group": "inline@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "gitvisual.showFileHistory",
+          "when": "editorTextFocus && gitvisual.inRepo",
+          "group": "navigation@9"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "gitvisual.showFileHistory",
+          "when": "editorTextFocus && gitvisual.inRepo",
+          "group": "gitvisual@1"
+        },
+        {
+          "command": "gitvisual.toggleBlame",
+          "when": "editorTextFocus && gitvisual.inRepo",
+          "group": "gitvisual@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GitVisual",
+      "properties": {
+        "gitvisual.blame.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the inline blame annotation on the current line."
+        },
+        "gitvisual.blame.format": {
+          "type": "string",
+          "default": "${author} • ${date} • ${message}",
+          "markdownDescription": "Template for the inline blame annotation. Supports `${author}`, `${date}`, `${message}`, `${hash}`."
+        },
+        "gitvisual.dateFormat": {
+          "type": "string",
+          "enum": [
+            "relative",
+            "short",
+            "iso"
+          ],
+          "default": "relative",
+          "description": "How dates are rendered across GitVisual views."
+        },
+        "gitvisual.graph.maxCommits": {
+          "type": "number",
+          "default": 500,
+          "minimum": 50,
+          "maximum": 10000,
+          "description": "Maximum number of commits loaded into the commit graph."
+        },
+        "gitvisual.graph.autoRefresh": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically refresh GitVisual views when the repository changes."
+        },
+        "gitvisual.graph.refreshInterval": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 600,
+          "description": "Polling interval in seconds for repository changes. Set to 0 to rely solely on file-system watchers."
+        },
+        "gitvisual.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "default": "auto",
+          "description": "Color theme used by the commit graph webview."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && node ./scripts/copy-webview.js",
+    "watch": "tsc -watch -p ./",
+    "package": "npx @vscode/vsce package",
+    "publish": "npx @vscode/vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

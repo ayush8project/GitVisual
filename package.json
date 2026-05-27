@@ -33,13 +33,13 @@
     "commands": [
       {
         "command": "gitvisual.showGraph",
-        "title": "Show Commit Graph",
+        "title": "Show Graph",
         "category": "GitVisual",
         "icon": "$(git-commit)"
       },
       {
         "command": "gitvisual.refreshGraph",
-        "title": "Refresh Commit Graph",
+        "title": "Refresh Graph",
         "category": "GitVisual",
         "icon": "$(refresh)"
       },
@@ -185,6 +185,13 @@
           "title": "GitVisual",
           "icon": "media/activitybar.svg"
         }
+      ],
+      "panel": [
+        {
+          "id": "gitvisualGraphPanel",
+          "title": "GitVisual",
+          "icon": "media/activitybar.svg"
+        }
       ]
     },
     "views": {
@@ -203,6 +210,14 @@
           "id": "gitvisualFileHistory",
           "name": "File History",
           "icon": "$(history)"
+        }
+      ],
+      "gitvisualGraphPanel": [
+        {
+          "id": "gitvisualGraph",
+          "name": "GitVisual",
+          "type": "webview",
+          "icon": "$(git-commit)"
         }
       ]
     },
@@ -228,6 +243,16 @@
         }
       ],
       "view/title": [
+        {
+          "command": "gitvisual.refreshGraph",
+          "when": "view == gitvisualGraph",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitvisual.compareReferences",
+          "when": "view == gitvisualGraph",
+          "group": "navigation@2"
+        },
         {
           "command": "gitvisual.showGraph",
           "when": "view == gitvisualBranches",
@@ -339,7 +364,7 @@
           "default": 500,
           "minimum": 50,
           "maximum": 10000,
-          "description": "Maximum number of commits loaded into the commit graph."
+          "description": "Maximum number of commits loaded into the GitVisual graph."
         },
         "gitvisual.graph.autoRefresh": {
           "type": "boolean",
@@ -361,7 +386,7 @@
             "dark"
           ],
           "default": "auto",
-          "description": "Color theme used by the commit graph webview."
+          "description": "Color theme used by the GitVisual graph webview."
         }
       }
     }

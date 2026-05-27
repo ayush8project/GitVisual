@@ -3,13 +3,16 @@ import { RepositoryManager } from '../git/repositoryManager';
 import { getNonce } from '../utils/helpers';
 
 /**
- * Manages the interactive commit-graph webview panel. The heavy lifting of
+ * Manages the interactive commit-graph webview. The view is contributed to the
+ * bottom panel (next to Terminal / Ports), mirroring GitLens' Commit Graph, so
+ * this class implements {@link vscode.WebviewViewProvider}. The heavy lifting of
  * lane layout and rendering happens in `webview/graph.js`; this class is the
  * data/IPC bridge between the extension host and that webview.
  */
-export class GraphView {
-  public static readonly viewType = 'gitvisual.graph';
-  private panel?: vscode.WebviewPanel;
+export class GraphView implements vscode.WebviewViewProvider {
+  /** Must match the view `id` contributed in package.json. */
+  public static readonly viewId = 'gitvisualGraph';
+  private view?: vscode.WebviewView;
   private readonly disposables: vscode.Disposable[] = [];
 
   constructor(
@@ -21,43 +24,56 @@ export class GraphView {
     repos.onDidChangeRepositories(() => this.reload());
   }
 
-  /** Opens (or focuses) the graph panel. */
-  async show(): Promise<void> {
-    const column = vscode.window.activeTextEditor?.viewColumn ?? vscode.ViewColumn.One;
-    if (this.panel) {
-      this.panel.reveal(column);
-      return;
-    }
+  /** Called by VS Code when the panel view becomes visible for the first time. */
+  resolveWebviewView(webviewView: vscode.WebviewView): void {
+    this.view = webviewView;
 
-    this.panel = vscode.window.createWebviewPanel(
-      GraphView.viewType,
-      'Commit Graph',
-      column,
-      {
-        enableScripts: true,
-        retainContextWhenHidden: true,
-        localResourceRoots: [vscode.Uri.joinPath(this.context.extensionUri, 'out', 'webview')],
-      },
-    );
+    webviewView.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [vscode.Uri.joinPath(this.context.extensionUri, 'out', 'webview')],
+    };
+    webviewView.webview.html = this.getHtml(webviewView.webview);
 
-    this.panel.webview.html = this.getHtml(this.panel.webview);
-
-    this.panel.webview.onDidReceiveMessage(
+    webviewView.webview.onDidReceiveMessage(
       (msg) => this.handleMessage(msg),
       undefined,
       this.disposables,
     );
-    this.panel.onDidDispose(() => this.dispose(), undefined, this.disposables);
+
+    // Re-pull data whenever the view is revealed again (webview content may be
+    // disposed while hidden unless retainContextWhenHidden is set).
+    webviewView.onDidChangeVisibility(
+      () => {
+        if (webviewView.visible) {
+          void this.loadData();
+        }
+      },
+      undefined,
+      this.disposables,
+    );
+
+    webviewView.onDidDispose(
+      () => {
+        this.view = undefined;
+      },
+      undefined,
+      this.disposables,
+    );
   }
 
-  /** Triggers a graph refresh if the panel is open and visible. */
+  /** Reveals (focuses) the graph view in the bottom panel. */
+  async show(): Promise<void> {
+    await vscode.commands.executeCommand(`${GraphView.viewId}.focus`);
+  }
+
+  /** Triggers a graph refresh if the view is open and visible. */
   reload(): void {
-    if (this.panel?.visible) {
+    if (this.view?.visible) {
       void this.loadData();
     }
   }
 
-  /** Forces a data reload whenever the panel exists (used by the refresh command). */
+  /** Forces a data reload, opening the view first if needed (used by refresh). */
   async forceReload(): Promise<void> {
     await this.show();
     await this.loadData();
@@ -65,11 +81,11 @@ export class GraphView {
 
   private async loadData(): Promise<void> {
     const repo = this.repos.activeRepository;
-    if (!this.panel) {
+    if (!this.view) {
       return;
     }
     if (!repo) {
-      this.panel.webview.postMessage({ type: 'error', message: 'No Git repository found.' });
+      this.view.webview.postMessage({ type: 'error', message: 'No Git repository found.' });
       return;
     }
     const maxCount = vscode.workspace
@@ -81,7 +97,7 @@ export class GraphView {
         repo.getCommits({ maxCount, all: true }),
         repo.getCurrentBranch(),
       ]);
-      this.panel.webview.postMessage({
+      this.view.webview.postMessage({
         type: 'data',
         repoName: repo.root.split(/[\\/]/).pop(),
         currentBranch: current,
@@ -89,7 +105,7 @@ export class GraphView {
         commits,
       });
     } catch (err) {
-      this.panel.webview.postMessage({
+      this.view.webview.postMessage({
         type: 'error',
         message: (err as Error).message,
       });
@@ -108,7 +124,7 @@ export class GraphView {
         }
         try {
           const details = await repo.getCommitDetails(msg.hash);
-          this.panel?.webview.postMessage({ type: 'commitDetails', details });
+          this.view?.webview.postMessage({ type: 'commitDetails', details });
         } catch (err) {
           void vscode.window.showErrorMessage(`GitVisual: ${(err as Error).message}`);
         }
@@ -156,7 +172,7 @@ export class GraphView {
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link href="${styleUri}" rel="stylesheet" />
-  <title>Commit Graph</title>
+  <title>GitVisual</title>
 </head>
 <body>
   <div id="toolbar">
@@ -180,9 +196,8 @@ export class GraphView {
   }
 
   dispose(): void {
-    this.panel?.dispose();
-    this.panel = undefined;
     this.disposables.forEach((d) => d.dispose());
     this.disposables.length = 0;
+    this.view = undefined;
   }
 }

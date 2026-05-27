@@ -27,6 +27,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     vscode.window.createTreeView('gitvisualBranches', { treeDataProvider: branchProvider }),
     vscode.window.createTreeView('gitvisualStatus', { treeDataProvider: statusProvider }),
     vscode.window.createTreeView('gitvisualFileHistory', { treeDataProvider: fileHistoryProvider }),
+    vscode.window.registerWebviewViewProvider(GraphView.viewId, graphView, {
+      webviewOptions: { retainContextWhenHidden: true },
+    }),
     blameProvider,
   );
 
